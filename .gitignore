@@ -1,0 +1,26 @@
+# Windows TavernGeminiKit 运行期状态与私密地址（严禁上传）
+session/
+
+# Termux 与 GemLatch 敏感凭据与私钥（严禁上传）
+secret.key
+mcp.key
+*.key
+.env
+termux/config/config.env
+ngrok.yml
+.ngrok2/
+
+# Rust 编译产物（合并至本地 gemlatch 源码目录时自动忽略）
+/target/
+**/*.rs.bk
+
+# 日志、缓存与临时回收站
+logs/
+*.log
+*.tgz
+*.tar.gz
+st_trash/
+.gemlatch/
+_gemlatch_src_tmp/
+.DS_Store
+Thumbs.db

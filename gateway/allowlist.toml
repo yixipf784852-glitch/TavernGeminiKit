@@ -1,0 +1,8 @@
+# GemLatch requires one preset. The only allowed invocation prints the Node version.
+max_timeout_ms = 18000
+max_response_bytes = 32768
+[presets.node_version]
+program = "node"
+fixed_args = ["--version"]
+allow_extra_args = false
+read_only = true

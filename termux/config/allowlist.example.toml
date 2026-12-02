@@ -1,0 +1,10 @@
+# GemLatch 要求至少配置一个 preset。
+# 默认仅保留只读的 Node 版本查询，不开启任意 shell_exec，防止云端 Web 客户端触发安全拦截或空回。
+max_timeout_ms = 18000
+max_response_bytes = 98304
+
+[presets.node_version]
+program = "node"
+fixed_args = ["--version"]
+allow_extra_args = false
+read_only = true

@@ -1,0 +1,32 @@
+﻿Windows 酒馆 × Gemini 角色卡测试包
+
+要看到第一条回复
+把整个 ZIP 全部解压到自己可写的目录，例如 D:\TavernGeminiKit。保留 app、assets、gateway 的相对位置。需要已能正常启动的 SillyTavern 和它使用的 Node.js。本包面向 Windows x64、桌面版 SillyTavern 1.18.0，复用本机安装。包内已有测试助手、测试卡、世界书、GemLatch 和 cloudflared。
+
+双击「01 启动测试酒馆」。它会找含 Start.bat 和 config.yaml 的酒馆目录，必要时弹窗让你选。浏览器打开 tavern-bridge.localhost 的独立测试窗口。单独的主机名也让它和常用酒馆的登录 Cookie 分开。想用内置浏览器时，复制 session\tavern-url.txt 里的本地地址，在那边打开就好。初次编译可能要等一会儿。右下方点「桥接测试」→「用测试卡发一条」。这个按钮会选中“排练室值班员”、新开对话并真正点击发送。
+
+本地先试一次时，双击「03 本地试回一句」。回到酒馆，看见“这是本地自检回复”后双击「04 验收最近请求」。弹框会核对回复正文、聊天文件和行号。这一步不需要 Gemini，也能排查酒馆到桥接的往返。测试句的 GLTEST 编号每次都不同。请让本地自检与 Gemini 分别处理不同轮次。
+
+要让当前 Gemini 对话亲自回
+双击「02 连接 Gemini 或复制地址」。它会只给测试队列开一个临时公网 MCP 入口，做完 HTTPS 握手会把完整地址放进剪贴板。去 Gemini 的「MCP 服务器 URL」粘贴整行（含末尾的 /mcp/私密串），按页面完成连接并在当前对话启用它。可以再次双击 02 复制同一条活跃地址。酒馆的 127.0.0.1 地址只在本机用。把上次隧道停掉以后，重开时要粘贴本次的新地址。
+
+回测试酒馆再点「用测试卡发一条」。把同目录的《Gemini开场词.txt》全文发到已连接的 Gemini 对话；之后每轮只要发“处理下一条”。看到 GemLatch 的写入确认卡时，核对 responses/<本次编号>.txt 后允许。Gemini 收到用户消息后才会开始读取。模型用 MCP 读到的本轮正文会进入 Gemini 云端；本地桥接本身只读写队列，不需要账号 Cookie 或 API Key。完整 MCP 地址等同于本次队列的访问口令，请只粘在 Gemini 的连接框里。
+
+查收与截图
+酒馆显示完整回复后，双击「04 验收最近请求」。「回送」和「写入聊天」是两步，后者会给出 .jsonl 中用户句和回复的行号。核对时统一换行符并忽略首尾空白。酒馆里的「桥接测试」→「保存酒馆截图」，在浏览器共享选择框点当前酒馆标签页。PNG 会进入浏览器下载位置。媒体接口不可用时可按 Win + Shift + S 截取。聊天原件保存在 session\data\default-user\chats，电脑断线或误关后仍可验收已保存的对话。
+双击「05 关闭并核对原设置」结束。它按进程身份关闭本包启动的服务与公网入口，并对照原酒馆默认用户设置、config.yaml 的文件指纹。需要更换原酒馆时，在关闭后双击「06 重新选择酒馆」。
+
+用自己的卡
+在这个测试窗口用酒馆原有的导入按钮导入 PNG 或 JSON 角色卡，打开角色的新对话，点「桥接测试」→「用当前卡发一条」。要验证特定关键词，把自己的触发词连同一个新编号一起作为普通消息发送，如 [GLTEST:12345678-1234-4123-8123-123456789abc]。编号每轮换一次。普通聊天也能进入队列；带编号的单角色聊天才支持自动 .jsonl 验收。手动导入套件素材时，先把 assets\BridgeRoomBook.json 导入酒馆“世界书”，名称保持 BridgeRoomBook，再导入 assets\TestCard.json。通过 01 启动时两者已装好。
+角色记号 CARD-BELL-17 在描述里。提问提到“蓝色节拍器”会命中 WL-BLUE-731 和 VAR-USER={{user}}；到真实请求里看 VAR-USER= 后的展开值。提到“模板验算”会触发一条带 <%= 17 * 19 %> 的世界书。兼容的 Prompt Template 扩展启用后，预期会看到 EJS-CHECK=323。没有运行模板时，记“原样”或“未见”。测试助手也会注册 bridge_test_stamp，描述中含 TOOL-AMBER-29。工具只用于检查发出的 tools，无需模型调用。
+独立配置从酒馆自带默认值建立。正式资料库与 API 凭证留在原酒馆；测试窗中的预设、用户扩展和变量存档要单独导入。安装在酒馆程序目录里的全局前端扩展可能在测试窗同时加载。若要做 EJS 对照，请检查测试实例的扩展面板。Prompt Template 上游项目 https://github.com/zonde306/ST-Prompt-Template 。
+
+遇到“请验证网址并重试”
+若 03 能回到酒馆、04 验收通过，本地酒馆这一段已经连通。再点 02 复制本次完整地址，确认连接在 Gemini 当前对话中已启用。02 的成功表示本机已通过公网 MCP 握手，Gemini 账号页面的授权/校验仍需它实际通过。只打开地址看到 404/405 无法判定握手结果。
+如 02 自身报错，先看 session\tunnel.err.log 和 session\gateway.err.log。快速隧道依赖本机能连 Cloudflare；系统或网络故障时可先走本地自检。无需把酒馆的 8000 端口开放到公网。若无酒馆窗口，查看 session\tavern.err.log 与 tavern.out.log；系统无法运行 .vbs 时，双击「备用启动菜单.cmd」，按数字选同名功能。也可从本包目录的 PowerShell 执行 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\app\launch.ps1 -Action Start 。相同入口支持 Connect、Demo、Verify、Stop 和 Choose。
+
+文件队列
+session\shared 是这次 MCP 的工作区，只包含用于交换的数据。TavernQueue\QUEUE.json 列出在等的编号。requests\<编号>\request.json 保存原始 HTTP 正文字节；manifest.json 记下 SHA-256、字节数和分块数。part-0001.txt 起的每块都是一个 JSON 字符串，逐块解码后按序拼接能还原原文。responses\<编号>.txt 是现成的回复槽。receipts\<编号>.json 记录状态、回复来源和验收结果。03 的本地自检使用单独的回复槽。session\delivered 保留桥接实际回送的文本，用于验收。本包不会把 HTTP 请求头写入队列。只把准备让对方读取的角色/对话用于测试。
+流式请求每约 10 秒发一条 SSE 心跳。最多等待 30 分钟；超时或客户端取消后，旧回复不会发给下一轮。酒馆或扩展本身的超时也可能较短。查看 session 时请注意，里面有本地测试聊天与私密地址。若要把工具分享给别人，请从原始 ZIP 分享。
+
+启动时读取 Start.bat 和 config.yaml，按酒馆原有的 Node 入口隐藏启动，避开批处理结尾的 pause。session\original-api.json 记录默认用户 API 类型、来源和原文件指纹。测试 API 地址只写入本包的 session\data。停止后需继续跑团时，打开原本的酒馆窗口即可。

@@ -1,0 +1,13 @@
+Bundled third-party programs for Windows x64
+
+GemLatch, Copyright (c) 2026 DicSeek. MIT License (LICENSE-GemLatch.txt).
+Binary SHA-256 b9664672b04e53f3c1d0d8b1a8d2753cf121a986614dea5c5ef5eeb14a3fe27a.
+This kit supplies its own limited allowlist and launch wrapper. The binary is unchanged.
+
+cloudflared, Cloudflare. Apache License 2.0 (LICENSE-cloudflared.txt).
+Version 2026.11.2, built 2026-11-23T03:41 UTC.
+Source and releases https://github.com/cloudflare/cloudflared
+Binary SHA-256 555b46c85582461d189cac30d14ad05480d612613801be9f110b8ce08c5b2113.
+The binary is unchanged.
+
+SillyTavern, Node.js and ST-Prompt-Template are used from the user's local installation. The original test card, lorebook and bridge assistant in this kit are standalone fixtures.
