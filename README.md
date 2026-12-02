@@ -33,8 +33,8 @@ TavernGeminiKit/
 │   ├── BridgeRoomBook.json
 │   └── bridge-assistant/
 ├── gateway/                                   # [Windows] 预编译网关、白名单与开源许可声明
-│   ├── gemlatch.exe                           # (Lite 网页直传包中省略，见 Releases 全量包)
-│   ├── cloudflared.exe                        # (Lite 网页直传包中省略，见 Releases 全量包)
+│   ├── gemlatch.exe                           # 全量包内置（Lite 网页直传版省略此文件）
+│   ├── cloudflared.exe                        # 全量包内置（Lite 网页直传版省略此文件）
 │   ├── allowlist.toml
 │   ├── LICENSE-GemLatch.txt
 │   ├── LICENSE-cloudflared.txt
@@ -62,7 +62,7 @@ TavernGeminiKit/
 
 ## 快速开始（Windows 桌面端）
 
-1. 确保本机已有可正常启动的桌面版 **SillyTavern** 与 **Node.js**（如使用 Lite 仓库源码，请先从 Releases 下载全量包或将 `gemlatch.exe` 与 `cloudflared.exe` 放入 `gateway/` 目录）。
+1. 确保本机已有可正常启动的桌面版 **SillyTavern** 与 **Node.js**。本仓库即全量包，`gateway/gemlatch.exe` 与 `gateway/cloudflared.exe` 已内置；若使用 Lite 网页直传版，请从 Releases 页下载全量包，或把这两个 exe 补回 `gateway/` 目录。
 2. 双击 **`01 启动测试酒馆.vbs`**（或运行 `备用启动菜单.cmd`），浏览器会自动打开独立的 `tavern-bridge.localhost` 测试窗口。
 3. 双击 **`02 连接 Gemini 或复制地址.vbs`**，脚本会自动完成公网 MCP 握手并将完整连接地址复制到剪贴板。
 4. 在 Gemini 网页端添加该 MCP 服务器 URL，回到测试酒馆点击右下角 **「桥接测试」→「用测试卡发一条」**，随后将 `Gemini开场词.txt` 发给 Gemini 即可完成端到端角色卡测试与 `.jsonl` 落盘验收。

@@ -1,4 +1,13 @@
+# 二进制：不做行尾转换
 *.exe binary
 *.png binary
 *.jpg binary
 *.ico binary
+
+# 必须保持 LF：Termux 脚本与 Node 源码（Windows 上 clone 也不许变 CRLF）
+*.sh text eol=lf
+*.cjs text eol=lf
+*.js text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
