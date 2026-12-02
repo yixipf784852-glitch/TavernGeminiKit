@@ -49,7 +49,7 @@ else
 fi
 
 cd "$GEMLATCH_DIR"
-# 默认不传 --enable-shell-exec，保持 8 工具安全模式，规避网页端安全拦截与空回
+# 本版本 CLI 无 shell 开关，固定 7 个结构化工具，规避网页端安全拦截与空回
 exec "$BIN_PATH" \
   --root "$ST_USER_DIR" \
   --host "$GEMLATCH_HOST" \

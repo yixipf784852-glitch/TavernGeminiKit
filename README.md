@@ -110,7 +110,7 @@ nano termux/config/config.env
 如果没有用 `git clone`，而是把压缩包下载到了手机的 Download 目录，可以用下面的命令解压出 `~/TavernGeminiKit`：
 
 ```bash
-pkg install unzip -y && unzip -q ~/storage/downloads/TavernGeminiKit-Lite.zip -d ~
+pkg install unzip -y && unzip -q ~/storage/downloads/TavernGeminiKit-CrossPlatform-Full-v2.zip -d ~
 ```
 
 #### 第 2 步：安装 ngrok 并写入令牌（只需一次）
@@ -131,7 +131,7 @@ bash ~/TavernGeminiKit/termux/scripts/install_ngrok_termux.sh
    bash ~/TavernGeminiKit/termux/scripts/start_gemlatch.sh
    ```
 
-   首次运行会自动生成 43 位密钥 `secret.key` 和只读白名单 `allowlist.toml`。再运行一次，或查看终端顶部的横幅，复制打印出的完整地址：
+   首次运行会自动在 `$GEMLATCH_DIR`（默认 `~/gemlatch`）下生成 43 位密钥 `secret.key` 和只读白名单 `allowlist.toml`。再运行一次，或查看终端顶部的横幅，复制打印出的完整地址：
 
    ```text
    https://你的固定域名.ngrok-free.dev/mcp/你的43位密钥
@@ -147,7 +147,7 @@ bash ~/TavernGeminiKit/termux/scripts/install_ngrok_termux.sh
 
    这个脚本会：
    - 开启 `termux-wake-lock` 唤醒锁，避免切到浏览器后 Termux 被系统断网或杀掉；
-   - 在后台启动 8 工具安全模式的 GemLatch，日志写在 `termux/logs/gemlatch.log`；
+   - 在后台启动 7 工具模式的 GemLatch，日志写在 `termux/logs/gemlatch.log`；
    - 在前台通过 `termux-chroot` 启动固定域名隧道。屏幕出现绿色的 `Session Status   online` 就是启动成功。
 
 3. **关闭**（不改卡时省电）：先按 `Ctrl + C` 退出前台隧道，再运行：
@@ -160,7 +160,7 @@ bash ~/TavernGeminiKit/termux/scripts/install_ngrok_termux.sh
 
 ### 路线 B：Windows 10 / 11
 
-仓库源码（Lite 包）不含 `gemlatch.exe` 和 `cloudflared.exe` 两个可执行文件。Windows 用户请到 Releases 下载 23.4 MB 的完整包 `TavernGeminiKit-CrossPlatform-Full-v2.zip`：
+本仓库即全量包，`gateway/gemlatch.exe` 和 `gateway/cloudflared.exe` 已内置，克隆下来就能用。只想拿压缩包的话，到 Releases 下载 23.4 MB 的 `TavernGeminiKit-CrossPlatform-Full-v2.zip`：
 
 https://github.com/yixipf784852-glitch/TavernGeminiKit/releases
 
@@ -210,7 +210,7 @@ https://github.com/yixipf784852-glitch/TavernGeminiKit/releases
    - `Authentication`：保持默认的 `None`，鉴权已经包含在地址末尾的 43 位密钥里。
    - 点 `Next`，识别出工具列表后点 `Connect`。
 3. 核对工具：
-   - **应该是 8 个工具**：`workspace_snapshot`、`code_outline`、`code_search`、`batch_read`、`git_diff`、`safe_patch`、`scoped_exec`、`rollback_last`，没有第 9 个 `shell_exec`。本套件默认禁用这个可以执行任意命令的工具，开启后容易触发 Gemini 网页端的安全拦截，导致整条回复为空。
+   - **应该是 7 个工具**：`workspace_snapshot`、`code_outline`、`code_search`、`batch_read`、`safe_patch`、`scoped_exec`、`rollback_last`。没有 `git_diff`（git 状态与差异由 `workspace_snapshot` 一并返回），也没有 `shell_exec`——这一版的 CLI 根本没有开启任意命令执行的开关（`--help` 里只有 `--root`、`--host`、`--port`、`--allowlist`、`--key-file`、`--rotate-key`）。
    - **红色 `Destructive` 标签保持原样**：`safe_patch`、`scoped_exec`、`rollback_last` 三个工具标着 `Destructive`（开了中文翻译会显示为“破坏性的”）。MCP 协议里，不改文件的工具标 `Read-only`，会修改、写入或恢复文件的工具都标 `Destructive`。修改文件和回滚快照都要用到这个权限，不要关。
    - **之前绑过失效的同名旧连接**：可以在 `Connected Apps` 里删掉或关闭旧连接，也可以使用第五章的“双连接隔离版”开场词，指定新连接的名称。
 
@@ -225,7 +225,7 @@ https://github.com/yixipf784852-glitch/TavernGeminiKit/releases
 ```text
 我已通过 Gemlatch 挂载了 SillyTavern 的 default-user 目录，接下来请你当我的酒馆全能管家，帮我检查并修改预设（OpenAI Settings/）、世界书（worlds/）、聊天存档与表格变量（chats/）、自定义美化与全局配置（settings.json / themes/）。请严格遵守以下防截断与安全操作规范：
 
-1. 先搜后读，按需分段：严禁一次性全文读取大体积 JSON / JSONL。先用 code_search 定位关键词和行号，再用 batch_read 读取目标前后的局部行号范围；若触发 BATCH_READ_TRUNCATION，按返回的 remaining_start_line 续读。
+1. 先搜后读，按需分段：严禁一次性全文读取大体积 JSON / JSONL。先用 code_search 定位关键词和行号，再用 batch_read 读取目标前后的局部行号范围；单次工具响应上限是 32 KiB，若返回 `[output truncated at 32KiB; narrow the requested range/subpath]`，缩小行号范围或 subpath 后重读。
 2. 局部微创，分批修改：严禁整文件重写。修改任何文件一律使用 safe_patch 精确替换目标局部片段；若需修改超过 3 个长条目，分多次调用分批完成。一旦改错或 JSON 结构异常，立即调用 rollback_last 无损回滚。
 3. 后台落盘，规避拦截：文件内部可能包含酒馆破限词或敏感剧情设定，所有具体文本写入请直接在 safe_patch 工具参数内完成；聊天回复正文严禁大段复述敏感原文或重复粘贴完整 JSON，只需用简明中文汇报改了哪个文件、哪个条目及改动要点，并在每次改完后提醒我刷新酒馆网页。
 
@@ -237,7 +237,7 @@ https://github.com/yixipf784852-glitch/TavernGeminiKit/releases
 ```text
 我已通过 Gemlatch1 挂载了 SillyTavern 的 default-user 目录（注意：账号里有一个已废弃的同名旧连接 Gemlatch，请全程只调用 Gemlatch1 的工具，严禁调用旧的 Gemlatch）。接下来请你当我的酒馆全能管家，帮我检查并修改预设（OpenAI Settings/）、世界书（worlds/）、聊天存档与表格变量（chats/）、自定义美化与全局配置（settings.json / themes/）。请严格遵守以下防截断与安全操作规范：
 
-1. 先搜后读，按需分段：严禁一次性全文读取大体积 JSON / JSONL。先用 code_search 定位关键词和行号，再用 batch_read 读取目标前后的局部行号范围；若触发 BATCH_READ_TRUNCATION，按返回的 remaining_start_line 续读。
+1. 先搜后读，按需分段：严禁一次性全文读取大体积 JSON / JSONL。先用 code_search 定位关键词和行号，再用 batch_read 读取目标前后的局部行号范围；单次工具响应上限是 32 KiB，若返回 `[output truncated at 32KiB; narrow the requested range/subpath]`，缩小行号范围或 subpath 后重读。
 2. 局部微创，分批修改：严禁整文件重写。修改任何文件一律使用 safe_patch 精确替换目标局部片段；若需修改超过 3 个长条目，分多次调用分批完成。一旦改错或 JSON 结构异常，立即调用 rollback_last 无损回滚。
 3. 后台落盘，规避拦截：文件内部可能包含酒馆破限词或敏感剧情设定，所有具体文本写入请直接在 safe_patch 工具参数内完成；聊天回复正文严禁大段复述敏感原文或重复粘贴完整 JSON，只需用简明中文汇报改了哪个文件、哪个条目及改动要点，并在每次改完后提醒我刷新酒馆网页。
 
@@ -275,7 +275,7 @@ bash ~/TavernGeminiKit/termux/scripts/install_ngrok_termux.sh
 
 ### 4. 世界书或预设是压缩成一整行的 JSON
 
-GemLatch 单次读取的上限默认为 96 KiB。第三方预设如果被压缩成没有换行的单行超大 JSON，按行号分段读取会受限。在 Termux 里把它格式化成多行缩进即可（每个文件只需一次）：
+GemLatch 单次工具响应的上限是 32 KiB（32,768 字节）。第三方预设如果被压缩成没有换行的单行超大 JSON，按行号分段读取会受限。在 Termux 里把它格式化成多行缩进即可（每个文件只需一次）：
 
 ```bash
 pkg install jq -y
